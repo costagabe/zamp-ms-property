@@ -1,5 +1,6 @@
 package com.costagabe.zamp.property.controller
 
+import com.costagabe.zamp.auth.config.auth.HasRole
 import com.costagabe.zamp.property.dto.building.filter.BuildingFilter
 import com.costagabe.zamp.property.dto.building.request.CreateBuildingRequest
 import com.costagabe.zamp.property.dto.building.request.UpdateBuildingRequest
@@ -27,6 +28,7 @@ import java.util.UUID
 class BuildingController(private val buildingService: BuildingService) {
 
     @GET
+    @HasRole("ADMIN", "EMPLOYEE", "CLIENT")
     fun list(
         @BeanParam filter: BuildingFilter,
         @QueryParam("page") page: Int?,
@@ -35,18 +37,22 @@ class BuildingController(private val buildingService: BuildingService) {
 
     @GET
     @Path("/{id}")
+    @HasRole("ADMIN", "EMPLOYEE", "CLIENT")
     fun find(@PathParam("id") id: UUID): BuildingResponse = buildingService.findById(id)
 
     @POST
+    @HasRole("ADMIN", "EMPLOYEE")
     fun create(@Valid request: CreateBuildingRequest): BuildingResponse = buildingService.create(request)
 
     @PUT
     @Path("/{id}")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun update(@PathParam("id") id: UUID, @Valid request: UpdateBuildingRequest): BuildingResponse =
         buildingService.update(id, request)
 
     @DELETE
     @Path("/{id}")
+    @HasRole("ADMIN")
     fun delete(@PathParam("id") id: UUID) {
         buildingService.delete(id)
     }

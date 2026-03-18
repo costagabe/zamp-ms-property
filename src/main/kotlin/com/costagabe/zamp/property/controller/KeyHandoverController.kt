@@ -1,5 +1,6 @@
 package com.costagabe.zamp.property.controller
 
+import com.costagabe.zamp.auth.config.auth.HasRole
 import com.costagabe.zamp.property.dto.keyhandover.request.CreateKeyHandoverRequest
 import com.costagabe.zamp.property.dto.keyhandover.request.KeyHandoverPhotosRequest
 import com.costagabe.zamp.property.dto.keyhandover.request.KeyHandoverStatusRequest
@@ -24,27 +25,33 @@ import java.util.UUID
 class KeyHandoverController(private val keyHandoverService: KeyHandoverService) {
 
     @GET
+    @HasRole("ADMIN", "EMPLOYEE")
     fun list(): List<KeyHandoverResponse> = keyHandoverService.list()
 
     @GET
     @Path("/{id}")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun find(@PathParam("id") id: UUID): KeyHandoverResponse = keyHandoverService.findById(id)
 
     @POST
+    @HasRole("ADMIN", "EMPLOYEE")
     fun create(@Valid request: CreateKeyHandoverRequest): KeyHandoverResponse = keyHandoverService.create(request)
 
     @PUT
     @Path("/{id}")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun update(@PathParam("id") id: UUID, @Valid request: UpdateKeyHandoverRequest): KeyHandoverResponse =
         keyHandoverService.update(id, request)
 
     @PATCH
     @Path("/{id}/status")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun updateStatus(@PathParam("id") id: UUID, @Valid request: KeyHandoverStatusRequest): KeyHandoverResponse =
         keyHandoverService.updateStatus(id, request)
 
     @POST
     @Path("/{id}/photos")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun updatePhotos(@PathParam("id") id: UUID, @Valid request: KeyHandoverPhotosRequest): KeyHandoverResponse =
         keyHandoverService.updatePhotos(id, request)
 }

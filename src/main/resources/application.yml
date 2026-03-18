@@ -1,0 +1,27 @@
+quarkus:
+  application:
+    name: zamp-ms-auth
+  http:
+    port: 8082
+    root-path: /property
+  datasource:
+    db-kind: postgresql
+    username: zamp-ms
+    password: zamp
+    jdbc:
+      url: jdbc:postgresql://db.qphryaldpapmatlvlpcw.supabase.co:5432/postgres?user=postgres&password=zErsih-3cytby-viswur
+    default-schema: auth_service
+  hibernate-orm:
+    database:
+      generation: update
+      default-schema: auth_service
+    log:
+      sql: false
+    mapping:
+      format:
+        global: ignore
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE

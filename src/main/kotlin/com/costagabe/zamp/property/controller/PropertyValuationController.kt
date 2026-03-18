@@ -1,5 +1,6 @@
 package com.costagabe.zamp.property.controller
 
+import com.costagabe.zamp.auth.config.auth.HasRole
 import com.costagabe.zamp.property.dto.propertyvaluation.request.CreatePropertyValuationRequest
 import com.costagabe.zamp.property.dto.propertyvaluation.response.PropertyValuationResponse
 import com.costagabe.zamp.property.service.PropertyValuationService
@@ -19,15 +20,18 @@ import java.util.UUID
 class PropertyValuationController(private val propertyValuationService: PropertyValuationService) {
 
     @GET
+    @HasRole("ADMIN", "EMPLOYEE")
     fun list(@PathParam("buildingId") buildingId: UUID): List<PropertyValuationResponse> =
         propertyValuationService.list(buildingId)
 
     @GET
     @Path("/{id}")
+    @HasRole("ADMIN", "EMPLOYEE")
     fun find(@PathParam("buildingId") buildingId: UUID, @PathParam("id") id: UUID): PropertyValuationResponse =
         propertyValuationService.find(buildingId, id)
 
     @POST
+    @HasRole("ADMIN", "EMPLOYEE")
     fun create(@PathParam("buildingId") buildingId: UUID, @Valid request: CreatePropertyValuationRequest): PropertyValuationResponse {
         val payload = request.copy(buildingId = buildingId)
         return propertyValuationService.create(payload)

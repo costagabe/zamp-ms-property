@@ -5,25 +5,25 @@ import jakarta.ws.rs.QueryParam
 import java.math.BigDecimal
 
 data class BuildingFilter(
-    @QueryParam("filter_city")
+    @field:QueryParam("filter_city")
     val city: String? = null,
     
-    @QueryParam("filter_neighbourhood")
+    @field:QueryParam("filter_neighbourhood")
     val neighbourhood: String? = null,
     
-    @QueryParam("filter_type")
+    @field:QueryParam("filter_type")
     val type: PropertyTypeEnum? = null,
     
-    @QueryParam("filter_min_value")
+    @field:QueryParam("filter_min_value")
     val minPrice: BigDecimal? = null,
     
-    @QueryParam("filter_max_value")
+    @field:QueryParam("filter_max_value")
     val maxPrice: BigDecimal? = null,
     
-    @QueryParam("filter_min_area")
+    @field:QueryParam("filter_min_area")
     val minArea: BigDecimal? = null,
     
-    @QueryParam("filter_bedrooms")
+    @field:QueryParam("filter_bedrooms")
     val rooms: Int? = null
 ) {
     fun toQuery(): Pair<String, Map<String, Any>> {
@@ -68,5 +68,3 @@ data class BuildingFilter(
         return conditions.joinToString(" and ").ifEmpty { "1 = 1" } to params
     }
 }
-
-
