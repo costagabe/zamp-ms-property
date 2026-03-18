@@ -1,0 +1,57 @@
+package com.costagabe.zamp.property.controller
+
+import com.costagabe.zamp.property.dto.visit.filter.VisitFilter
+import com.costagabe.zamp.property.dto.visit.request.CreateVisitRequest
+import com.costagabe.zamp.property.dto.visit.request.UpdateVisitRequest
+import com.costagabe.zamp.property.dto.visit.request.VisitFeedbackRequest
+import com.costagabe.zamp.property.dto.visit.request.VisitStatusRequest
+import com.costagabe.zamp.property.dto.visit.response.VisitResponse
+import com.costagabe.zamp.property.entity.enums.VisitStatusEnum
+import com.costagabe.zamp.property.service.VisitService
+import jakarta.validation.Valid
+import jakarta.ws.rs.BeanParam
+import jakarta.ws.rs.Consumes
+import jakarta.ws.rs.GET
+import jakarta.ws.rs.POST
+import jakarta.ws.rs.PUT
+import jakarta.ws.rs.PATCH
+import jakarta.ws.rs.Path
+import jakarta.ws.rs.PathParam
+import jakarta.ws.rs.Produces
+import jakarta.ws.rs.QueryParam
+import jakarta.ws.rs.core.MediaType
+import java.util.UUID
+
+@Path("/visits")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+class VisitController(private val visitService: VisitService) {
+
+    @GET
+    fun list(
+        @BeanParam filter: VisitFilter,
+        @QueryParam("page") page: Int?,
+        @QueryParam("size") size: Int?
+    ): List<VisitResponse> = visitService.list(filter, page, size)
+
+    @GET
+    @Path("/{id}")
+    fun find(@PathParam("id") id: UUID): VisitResponse = visitService.findById(id)
+
+    @POST
+    fun create(@Valid request: CreateVisitRequest): VisitResponse = visitService.create(request)
+
+    @PUT
+    @Path("/{id}")
+    fun update(@PathParam("id") id: UUID, @Valid request: UpdateVisitRequest): VisitResponse = visitService.update(id, request)
+
+    @PATCH
+    @Path("/{id}/status")
+    fun updateStatus(@PathParam("id") id: UUID, @Valid request: VisitStatusRequest): VisitResponse =
+        visitService.updateStatus(id, request)
+
+    @POST
+    @Path("/{id}/feedback")
+    fun registerFeedback(@PathParam("id") id: UUID, @Valid request: VisitFeedbackRequest): VisitResponse =
+        visitService.registerFeedback(id, request)
+}
