@@ -5,6 +5,7 @@ import com.costagabe.zamp.property.dto.building.filter.BuildingFilter
 import com.costagabe.zamp.property.dto.building.request.CreateBuildingRequest
 import com.costagabe.zamp.property.dto.building.request.UpdateBuildingRequest
 import com.costagabe.zamp.property.dto.building.response.BuildingResponse
+import com.costagabe.zamp.property.dto.common.response.PageResponse
 import com.costagabe.zamp.property.entity.enums.PropertyTypeEnum
 import com.costagabe.zamp.property.service.BuildingService
 import jakarta.validation.Valid
@@ -33,7 +34,11 @@ class BuildingController(private val buildingService: BuildingService) {
         @BeanParam filter: BuildingFilter,
         @QueryParam("page") page: Int?,
         @QueryParam("size") size: Int?
-    ): List<BuildingResponse> = buildingService.list(filter, page, size)
+    ): PageResponse<BuildingResponse> {
+        val currentPage = page ?: 0
+        val currentSize = size ?: 20
+        return buildingService.listPaged(currentPage, currentSize, filter)
+    }
 
     @GET
     @Path("/{id}")

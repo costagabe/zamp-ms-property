@@ -5,6 +5,7 @@ import com.costagabe.zamp.property.dto.building.filter.BuildingFilter
 import com.costagabe.zamp.property.dto.building.request.CreateBuildingRequest
 import com.costagabe.zamp.property.dto.building.request.UpdateBuildingRequest
 import com.costagabe.zamp.property.dto.building.response.BuildingResponse
+import com.costagabe.zamp.property.dto.common.response.PageResponse
 import com.costagabe.zamp.property.dto.photo.request.CreatePhotoRequest
 import com.costagabe.zamp.property.dto.photo.request.UpdatePhotoRequest
 import com.costagabe.zamp.property.entity.Address
@@ -13,41 +14,48 @@ import com.costagabe.zamp.property.entity.Photo
 import com.costagabe.zamp.property.entity.enums.BuildingStatusEnum
 import com.costagabe.zamp.property.exception.ApiException
 import com.costagabe.zamp.property.repository.BuildingRepository
-import com.costagabe.zamp.property.entity.enums.PropertyTypeEnum
-import io.quarkus.hibernate.orm.panache.PanacheQuery
 import io.quarkus.panache.common.Page
-import io.quarkus.panache.common.Parameters
 import jakarta.enterprise.context.ApplicationScoped
 import jakarta.transaction.Transactional
 import jakarta.ws.rs.core.Response
-import java.math.BigDecimal
+import org.jboss.logging.Logger
 import java.util.UUID
 
 @ApplicationScoped
 class BuildingService(private val buildingRepository: BuildingRepository) {
+    private val log: Logger = Logger.getLogger(BuildingService::class.java)
 
     fun findById(id: UUID): BuildingResponse {
         val entity = buildingRepository.findById(id) ?: throw ApiException("Imóvel não encontrado", Response.Status.NOT_FOUND)
         return BuildingResponse.from(entity)!!
     }
 
-    fun list(
-        filter: BuildingFilter,
-        page: Int?,
-        size: Int?
-    ): List<BuildingResponse> {
-        val (filtros, paramsMap) = filter.toQuery()
-        val params = Parameters()
-        paramsMap.forEach { (k, v) -> params.and(k, v) }
+    fun listPaged(
+        page: Int,
+        size: Int,
+        filter: BuildingFilter
+    ): PageResponse<BuildingResponse> {
+        log.debugf("Listando imóveis. Página: %d, Tamanho: %d, Filtro: %s", page, size, filter)
 
-        val pagina = page ?: 0
-        val tamanho = size ?: 20
+        val (query, paramsMap) = filter.toQuery()
+        val panachePage = Page.of(page, size)
 
-        val query: PanacheQuery<Building?> = buildingRepository.find(filtros, params)
-            .page(Page.of(pagina, tamanho))
+        val result = buildingRepository.listPaged(panachePage, query, paramsMap)
+        val content = result.list().mapNotNull { BuildingResponse.from(it) }
+        val totalElements = result.count()
+        val totalPages = result.pageCount()
 
-        val resultados: List<Building?> = query.list()
-        return resultados.mapNotNull { building -> BuildingResponse.from(building) }
+        log.infof("Imóveis listados com sucesso. Total: %d, TotalPáginas: %d", totalElements, totalPages)
+
+        return PageResponse(
+            content = content,
+            page = page,
+            size = size,
+            totalElements = totalElements,
+            totalPages = totalPages,
+            isFirst = page == 0,
+            isLast = page >= totalPages - 1
+        )
     }
 
     @Transactional
@@ -199,21 +207,3 @@ class BuildingService(private val buildingRepository: BuildingRepository) {
         return foto
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

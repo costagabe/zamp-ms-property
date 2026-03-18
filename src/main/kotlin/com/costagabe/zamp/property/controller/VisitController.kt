@@ -7,6 +7,7 @@ import com.costagabe.zamp.property.dto.visit.request.UpdateVisitRequest
 import com.costagabe.zamp.property.dto.visit.request.VisitFeedbackRequest
 import com.costagabe.zamp.property.dto.visit.request.VisitStatusRequest
 import com.costagabe.zamp.property.dto.visit.response.VisitResponse
+import com.costagabe.zamp.property.dto.common.response.PageResponse
 import com.costagabe.zamp.property.entity.enums.VisitStatusEnum
 import com.costagabe.zamp.property.service.VisitService
 import jakarta.validation.Valid
@@ -34,7 +35,11 @@ class VisitController(private val visitService: VisitService) {
         @BeanParam filter: VisitFilter,
         @QueryParam("page") page: Int?,
         @QueryParam("size") size: Int?
-    ): List<VisitResponse> = visitService.list(filter, page, size)
+    ): PageResponse<VisitResponse> {
+        val currentPage = page ?: 0
+        val currentSize = size ?: 20
+        return visitService.listPaged(currentPage, currentSize, filter)
+    }
 
     @GET
     @Path("/{id}")
